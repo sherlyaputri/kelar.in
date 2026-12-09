@@ -1,0 +1,231 @@
+// use prisma-8
+
+enum UserRole {
+  CLIENT
+  FREELANCER
+  ADMIN
+}
+
+enum ProjectStatus {
+  OPEN
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+enum ProposalStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+}
+
+enum OrderType {
+  PROJECT
+  SERVICE
+}
+
+enum OrderStatus {
+  WAITING_PAYMENT
+  PAID_ESCROW
+  IN_PROGRESS
+  IN_REVIEW
+  REVISION
+  COMPLETED
+  DISPUTED
+  REFUNDED
+  PAID_OUT
+  CANCELLED
+}
+
+enum PaymentStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
+enum PayoutStatus {
+  PENDING
+  TRANSFERRED
+}
+
+model User {
+  id                Int                @id @default(autoincrement())
+  name              String
+  email             String             @unique
+  passwordHash      String
+  role              UserRole           @default(CLIENT)
+  university        String?
+  major             String?
+  bio               String?
+  avatarUrl         String?
+  bankName          String?
+  bankAccountNumber String?
+  bankAccountName   String?
+  portfolios        Portfolio[]
+  services          Service[]
+  projects          Project[]
+  proposals         Proposal[]
+  clientOrders      Order[]            @relation("ClientOrders")
+  freelancerOrders  Order[]            @relation("FreelancerOrders")
+  verifiedPayments  Payment[]          @relation("VerifiedByAdmin")
+  payouts           Payout[]
+  messages          OrderMessage[]
+  givenReviews      Review[]           @relation("Reviewer")
+  receivedReviews   Review[]           @relation("Reviewee")
+  createdAt         DateTime           @default(now()) @onCreate(now())
+  updatedAt         temporal.UpdatedAt
+}
+
+model Category {
+  id          Int                @id @default(autoincrement())
+  name        String
+  slug        String             @unique
+  description String?
+  portfolios  Portfolio[]
+  services    Service[]
+  projects    Project[]
+  createdAt   DateTime           @default(now()) @onCreate(now())
+  updatedAt   temporal.UpdatedAt
+}
+
+model Portfolio {
+  id           Int                @id @default(autoincrement())
+  freelancer   User               @relation(fields: [freelancerId], references: [id])
+  freelancerId Int
+  category     Category           @relation(fields: [categoryId], references: [id])
+  categoryId   Int
+  title        String
+  description  String?
+  imageUrl     String?
+  projectLink  String?
+  createdAt    DateTime           @default(now()) @onCreate(now())
+  updatedAt    temporal.UpdatedAt
+}
+
+model Service {
+  id            Int                @id @default(autoincrement())
+  freelancer    User               @relation(fields: [freelancerId], references: [id])
+  freelancerId  Int
+  category      Category           @relation(fields: [categoryId], references: [id])
+  categoryId    Int
+  title         String
+  description   String
+  price         Int
+  estimatedDays Int
+  thumbnailUrl  String?
+  isActive      Boolean            @default(true)
+  orders        Order[]
+  createdAt     DateTime           @default(now()) @onCreate(now())
+  updatedAt     temporal.UpdatedAt
+}
+
+model Project {
+  id          Int                @id @default(autoincrement())
+  client      User               @relation(fields: [clientId], references: [id])
+  clientId    Int
+  category    Category           @relation(fields: [categoryId], references: [id])
+  categoryId  Int
+  title       String
+  description String
+  budgetMin   Int
+  budgetMax   Int
+  deadline    DateTime
+  status      ProjectStatus      @default(OPEN)
+  proposals   Proposal[]
+  orders      Order[]
+  createdAt   DateTime           @default(now()) @onCreate(now())
+  updatedAt   temporal.UpdatedAt
+}
+
+model Proposal {
+  id            Int                @id @default(autoincrement())
+  project       Project            @relation(fields: [projectId], references: [id])
+  projectId     Int
+  freelancer    User               @relation(fields: [freelancerId], references: [id])
+  freelancerId  Int
+  bidAmount     Int
+  coverLetter   String
+  estimatedDays Int
+  status        ProposalStatus     @default(PENDING)
+  createdAt     DateTime           @default(now()) @onCreate(now())
+  updatedAt     temporal.UpdatedAt
+}
+
+model Order {
+  id                  Int                @id @default(autoincrement())
+  orderType           OrderType
+  project             Project?           @relation(fields: [projectId], references: [id])
+  projectId           Int?
+  service             Service?           @relation(fields: [serviceId], references: [id])
+  serviceId           Int?
+  client              User               @relation("ClientOrders", fields: [clientId], references: [id])
+  clientId            Int
+  freelancer          User               @relation("FreelancerOrders", fields: [freelancerId], references: [id])
+  freelancerId        Int
+  briefNotes          String
+  agreedPrice         Int
+  adminFee            Int
+  freelancerNetAmount Int
+  status              OrderStatus        @default(WAITING_PAYMENT)
+  revisionCount       Int                @default(0)
+  completedAt         DateTime?
+  payments            Payment[]
+  payout              Payout?
+  messages            OrderMessage[]
+  reviews             Review[]
+  createdAt           DateTime           @default(now()) @onCreate(now())
+  updatedAt           temporal.UpdatedAt
+}
+
+model Payment {
+  id            Int                @id @default(autoincrement())
+  order         Order              @relation(fields: [orderId], references: [id])
+  orderId       Int
+  amount        Int
+  proofImageUrl String
+  status        PaymentStatus      @default(PENDING)
+  verifiedBy    User?              @relation("VerifiedByAdmin", fields: [verifiedById], references: [id])
+  verifiedById  Int?
+  verifiedAt    DateTime?
+  createdAt     DateTime           @default(now()) @onCreate(now())
+  updatedAt     temporal.UpdatedAt
+}
+
+model Payout {
+  id                  Int                @id @default(autoincrement())
+  order               Order              @relation(fields: [orderId], references: [id])
+  orderId             Int                @unique
+  freelancer          User               @relation(fields: [freelancerId], references: [id])
+  freelancerId        Int
+  amount              Int
+  bankDetailsSnapshot String
+  proofImageUrl       String?
+  status              PayoutStatus       @default(PENDING)
+  transferredAt       DateTime?
+  createdAt           DateTime           @default(now()) @onCreate(now())
+  updatedAt           temporal.UpdatedAt
+}
+
+model OrderMessage {
+  id            Int                @id @default(autoincrement())
+  order         Order              @relation(fields: [orderId], references: [id])
+  orderId       Int
+  sender        User               @relation(fields: [senderId], references: [id])
+  senderId      Int
+  message       String
+  attachmentUrl String?
+  createdAt     DateTime           @default(now()) @onCreate(now())
+}
+
+model Review {
+  id         Int                @id @default(autoincrement())
+  order      Order              @relation(fields: [orderId], references: [id])
+  orderId    Int
+  reviewer   User               @relation("Reviewer", fields: [reviewerId], references: [id])
+  reviewerId Int
+  reviewee   User               @relation("Reviewee", fields: [revieweeId], references: [id])
+  revieweeId Int
+  rating     Int
+  comment    String?
+  createdAt  DateTime           @default(now()) @onCreate(now())
+}
