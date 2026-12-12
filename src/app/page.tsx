@@ -1,131 +1,21 @@
 import Link from "next/link";
+import { Suspense } from "react";
+import { io } from "next/cache";
+import { db } from "@/prisma/db";
+import { ProjectCard, ServiceCard } from "@/components/Cards";
+import { EmptyState, Skeleton } from "@/components/ui";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 
-const CATEGORIES = [
-  {
-    name: "IT & Pemrograman",
-    slug: "it-pemrograman",
-    desc: "Web App, Mobile, UI/UX, Python & Data",
-    count: "120+ Jasa",
-    accent: "from-indigo-500 to-blue-600",
-    bg: "bg-indigo-50 text-indigo-600",
-  },
-  {
-    name: "Teknik Sipil & Arsitektur",
-    slug: "teknik-sipil-arsitektur",
-    desc: "AutoCAD 2D/3D, SketchUp, RAB & Struktur",
-    count: "65+ Jasa",
-    accent: "from-amber-500 to-orange-600",
-    bg: "bg-amber-50 text-amber-600",
-  },
-  {
-    name: "Desain & Multimedia",
-    slug: "desain-multimedia",
-    desc: "Logo, Poster, Video Editing & Slide PPT",
-    count: "95+ Jasa",
-    accent: "from-rose-500 to-pink-600",
-    bg: "bg-rose-50 text-rose-600",
-  },
-  {
-    name: "Ekonomi & Olah Data",
-    slug: "ekonomi-olah-data",
-    desc: "SPSS, EViews, Analisis Keuangan & Riset",
-    count: "50+ Jasa",
-    accent: "from-emerald-500 to-teal-600",
-    bg: "bg-emerald-50 text-emerald-600",
-  },
-  {
-    name: "Penulisan & Akademik",
-    slug: "penulisan-akademik",
-    desc: "Proofreading, Translate, Layout & CV",
-    count: "80+ Jasa",
-    accent: "from-violet-500 to-purple-600",
-    bg: "bg-violet-50 text-violet-600",
-  },
-  {
-    name: "Teknik & Sains Lainnya",
-    slug: "teknik-sains-lainnya",
-    desc: "SolidWorks, MATLAB, Simulasi & Pemodelan",
-    count: "40+ Jasa",
-    accent: "from-sky-500 to-cyan-600",
-    bg: "bg-sky-50 text-sky-600",
-  },
-];
-
-const FEATURED_SERVICES = [
-  {
-    title: "Gambar Kerja AutoCAD 2D & Perhitungan RAB Bangunan",
-    freelancer: "Raka Pratama",
-    campus: "Teknik Sipil • ITS",
-    rating: "4.9",
-    reviews: 34,
-    price: "Rp 75.000",
-    estimate: "2 Hari",
-    coverGradient: "from-amber-500/90 via-orange-500 to-rose-500",
-    tag: "Teknik Sipil",
-  },
-  {
-    title: "Pembuatan Website Modern & Dashboard Responsif (Next.js)",
-    freelancer: "Nadia Putri",
-    campus: "Ilmu Komputer • UI",
-    rating: "5.0",
-    reviews: 48,
-    price: "Rp 150.000",
-    estimate: "3 Hari",
-    coverGradient: "from-indigo-600 via-violet-600 to-purple-600",
-    tag: "IT & Web",
-  },
-  {
-    title: "Desain Slide Presentasi & Infografis Pitch Deck Profesional",
-    freelancer: "Dimas Wijaya",
-    campus: "DKV • ITB",
-    rating: "4.9",
-    reviews: 52,
-    price: "Rp 50.000",
-    estimate: "1 Hari",
-    coverGradient: "from-rose-500 via-pink-500 to-fuchsia-600",
-    tag: "Desain",
-  },
-  {
-    title: "Olah Data Kuesioner, Uji Validitas & Regresi (SPSS / R)",
-    freelancer: "Aulia Rahma",
-    campus: "Statistika • UGM",
-    rating: "5.0",
-    reviews: 29,
-    price: "Rp 85.000",
-    estimate: "2 Hari",
-    coverGradient: "from-emerald-500 via-teal-500 to-cyan-600",
-    tag: "Olah Data",
-  },
-];
-
-const OPEN_PROJECTS = [
-  {
-    title: "Desain Denah & Tampak Rumah Minimalis 2 Lantai (AutoCAD)",
-    category: "Teknik Sipil",
-    budget: "Rp 150.000 – Rp 250.000",
-    deadline: "2 hari lagi",
-    applicants: 5,
-    urgent: true,
-  },
-  {
-    title: "Perbaikan Bug Frontend & Integrasi Grafik Dashboard",
-    category: "IT & Pemrograman",
-    budget: "Rp 120.000 – Rp 200.000",
-    deadline: "Besok",
-    applicants: 8,
-    urgent: true,
-  },
-  {
-    title: "Editing Video Dokumentasi Acara Kampus (Durasi 3 Menit)",
-    category: "Desain & Multimedia",
-    budget: "Rp 100.000 – Rp 180.000",
-    deadline: "4 hari lagi",
-    applicants: 4,
-    urgent: false,
-  },
-];
+/** Warna per kategori (data kategori & jumlah jasa diambil dari database). */
+const CATEGORY_STYLE: Record<string, string> = {
+  "it-pemrograman": "bg-indigo-50 text-indigo-600",
+  "teknik-sipil-arsitektur": "bg-amber-50 text-amber-600",
+  "desain-multimedia": "bg-rose-50 text-rose-600",
+  "ekonomi-olah-data": "bg-emerald-50 text-emerald-600",
+  "penulisan-akademik": "bg-violet-50 text-violet-600",
+  "teknik-sains-lainnya": "bg-sky-50 text-sky-600",
+};
 
 export default function Home() {
   return (
@@ -206,20 +96,9 @@ export default function Home() {
               </div>
 
               {/* Trust Stats */}
-              <div className="mt-12 grid grid-cols-3 gap-4 border-t border-slate-100 pt-8 sm:mx-auto sm:max-w-lg">
-                <div>
-                  <p className="text-2xl font-bold text-slate-900">500+</p>
-                  <p className="text-xs text-slate-500">Talenta Terdaftar</p>
-                </div>
-                <div>
-                  <p className="text-2xl font-bold text-slate-900">4.9/5</p>
-                  <p className="text-xs text-slate-500">Rating Kepuasan</p>
-                </div>
-                <div>
-                  <p className="text-2xl font-bold text-slate-900">100%</p>
-                  <p className="text-xs text-slate-500">Transaksi Terproteksi</p>
-                </div>
-              </div>
+              <Suspense fallback={<HeroStatsFallback />}>
+                <HeroStats />
+              </Suspense>
             </div>
           </div>
         </section>
@@ -246,30 +125,9 @@ export default function Home() {
             </Link>
           </div>
 
-          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {CATEGORIES.map((cat) => (
-              <Link
-                key={cat.name}
-                href={`/jasa?kategori=${cat.slug}`}
-                className="group relative overflow-hidden rounded-2xl border border-slate-200/90 bg-white p-6 shadow-xs transition duration-200 hover:-translate-y-0.5 hover:border-indigo-300 hover:shadow-md"
-              >
-                <div className="flex items-start justify-between">
-                  <span
-                    className={`inline-flex h-10 w-10 items-center justify-center rounded-xl text-sm font-bold ${cat.bg}`}
-                  >
-                    {cat.name.slice(0, 2).toUpperCase()}
-                  </span>
-                  <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600">
-                    {cat.count}
-                  </span>
-                </div>
-                <h3 className="mt-4 text-base font-bold text-slate-900 transition group-hover:text-indigo-600">
-                  {cat.name}
-                </h3>
-                <p className="mt-1 text-sm text-slate-500">{cat.desc}</p>
-              </Link>
-            ))}
-          </div>
+          <Suspense fallback={<Skeleton rows={2} />}>
+            <CategoryGrid />
+          </Suspense>
         </section>
 
         {/* Jasa Pilihan & Portofolio */}
@@ -288,69 +146,17 @@ export default function Home() {
                   sebelum memesan.
                 </p>
               </div>
+              <Link
+                href="/jasa"
+                className="text-sm font-semibold text-indigo-600 transition hover:text-indigo-700"
+              >
+                Lihat semua jasa →
+              </Link>
             </div>
 
-            <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-              {FEATURED_SERVICES.map((service) => (
-                <div
-                  key={service.title}
-                  className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs transition duration-200 hover:-translate-y-0.5 hover:shadow-lg"
-                >
-                  {/* Visual Cover */}
-                  <div
-                    className={`relative h-36 bg-gradient-to-br ${service.coverGradient} p-4`}
-                  >
-                    <span className="inline-block rounded-lg bg-white/90 px-2.5 py-1 text-[11px] font-semibold text-slate-800 backdrop-blur-xs">
-                      {service.tag}
-                    </span>
-                    <div className="absolute right-3 bottom-3 rounded-lg bg-slate-900/60 px-2 py-0.5 text-[11px] font-medium text-white backdrop-blur-xs">
-                      Est. {service.estimate}
-                    </div>
-                  </div>
-
-                  {/* Body */}
-                  <div className="flex flex-1 flex-col justify-between p-4">
-                    <div>
-                      <div className="flex items-center justify-between text-xs text-slate-500">
-                        <span className="truncate font-medium text-slate-700">
-                          {service.freelancer}
-                        </span>
-                        <span className="flex shrink-0 items-center gap-1 font-semibold text-amber-500">
-                          ★ {service.rating}
-                          <span className="font-normal text-slate-400">
-                            ({service.reviews})
-                          </span>
-                        </span>
-                      </div>
-                      <p className="mt-0.5 text-[11px] text-slate-400">
-                        {service.campus}
-                      </p>
-
-                      <h3 className="mt-2.5 line-clamp-2 text-sm font-bold leading-snug text-slate-900 group-hover:text-indigo-600">
-                        {service.title}
-                      </h3>
-                    </div>
-
-                    <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3">
-                      <div>
-                        <span className="block text-[10px] uppercase tracking-wide text-slate-400">
-                          Mulai dari
-                        </span>
-                        <span className="text-sm font-bold text-slate-900">
-                          {service.price}
-                        </span>
-                      </div>
-                      <Link
-                        href={`/jasa?q=${encodeURIComponent(service.tag)}`}
-                        className="rounded-lg bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-600 transition hover:bg-indigo-600 hover:text-white"
-                      >
-                        Lihat Detail
-                      </Link>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
+            <Suspense fallback={<Skeleton rows={2} />}>
+              <LatestServices />
+            </Suspense>
           </div>
         </section>
 
@@ -385,49 +191,9 @@ export default function Home() {
             </div>
           </div>
 
-          <div className="mt-8 grid gap-5 md:grid-cols-3">
-            {OPEN_PROJECTS.map((project) => (
-              <div
-                key={project.title}
-                className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-xs transition hover:border-indigo-300 hover:shadow-md"
-              >
-                <div>
-                  <div className="flex items-center justify-between gap-2 text-xs">
-                    <span className="rounded-lg bg-slate-100 px-2.5 py-1 font-medium text-slate-700">
-                      {project.category}
-                    </span>
-                    <span
-                      className={`rounded-full px-2.5 py-0.5 font-semibold ${
-                        project.urgent
-                          ? "bg-amber-50 text-amber-700"
-                          : "bg-slate-100 text-slate-600"
-                      }`}
-                    >
-                      Deadline: {project.deadline}
-                    </span>
-                  </div>
-
-                  <h3 className="mt-4 text-base font-bold leading-snug text-slate-900">
-                    {project.title}
-                  </h3>
-                </div>
-
-                <div className="mt-6 flex items-center justify-between border-t border-slate-100 pt-4">
-                  <div>
-                    <span className="block text-[11px] text-slate-400">
-                      Estimasi Budget
-                    </span>
-                    <span className="text-sm font-bold text-indigo-600">
-                      {project.budget}
-                    </span>
-                  </div>
-                  <span className="text-xs font-medium text-slate-500">
-                    {project.applicants} penawaran
-                  </span>
-                </div>
-              </div>
-            ))}
-          </div>
+          <Suspense fallback={<Skeleton rows={2} />}>
+            <LatestProjects />
+          </Suspense>
         </section>
 
         {/* Keunggulan Platform */}
@@ -532,8 +298,8 @@ export default function Home() {
               Siap Menyelesaikan Proyekmu Hari Ini?
             </h2>
             <p className="mx-auto mt-3 max-w-xl text-sm text-indigo-100 sm:text-base">
-              Bergabunglah bersama ratusan mahasiswa yang sudah berkolaborasi
-              dan menghasilkan karya di Kelar.in.
+              Posting kebutuhanmu atau tawarkan keahlianmu, dan mulai
+              berkolaborasi dengan sesama mahasiswa di Kelar.in.
             </p>
             <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
               <Link
@@ -554,6 +320,149 @@ export default function Home() {
       </main>
 
       <Footer />
+    </div>
+  );
+}
+
+/* ---------- Bagian dinamis: semua data berasal dari database ---------- */
+
+function Stat({ value, label }: { value: string; label: string }) {
+  return (
+    <div>
+      <p className="text-2xl font-bold text-slate-900">{value}</p>
+      <p className="text-xs text-slate-500">{label}</p>
+    </div>
+  );
+}
+
+const statsGrid =
+  "mt-12 grid grid-cols-3 gap-4 border-t border-slate-100 pt-8 sm:mx-auto sm:max-w-lg";
+
+function HeroStatsFallback() {
+  return (
+    <div className={statsGrid}>
+      <Stat value="–" label="Talenta Terdaftar" />
+      <Stat value="–" label="Jasa Aktif" />
+      <Stat value="–" label="Rating Kepuasan" />
+    </div>
+  );
+}
+
+async function HeroStats() {
+  // Query DB hanya saat request (bukan saat prerender).
+  await io();
+  const [freelancers, services, reviews] = await Promise.all([
+    db.orm.public.User.where({ role: "FREELANCER" }).aggregate((a) => ({ total: a.count() })),
+    db.orm.public.Service.where({ isActive: true }).aggregate((a) => ({ total: a.count() })),
+    db.orm.public.Review.aggregate((a) => ({ avg: a.avg("rating"), total: a.count() })),
+  ]);
+  const rating =
+    reviews.total > 0 && reviews.avg !== null ? `${Number(reviews.avg).toFixed(1)}/5` : "–";
+
+  return (
+    <div className={statsGrid}>
+      <Stat value={String(freelancers.total)} label="Talenta Terdaftar" />
+      <Stat value={String(services.total)} label="Jasa Aktif" />
+      <Stat value={rating} label="Rating Kepuasan" />
+    </div>
+  );
+}
+
+async function CategoryGrid() {
+  await io();
+  const [categories, counts] = await Promise.all([
+    db.orm.public.Category.select("id", "name", "slug", "description")
+      .orderBy((c) => c.id.asc())
+      .all(),
+    db.orm.public.Service.where({ isActive: true })
+      .groupBy("categoryId")
+      .aggregate((a) => ({ total: a.count() })),
+  ]);
+  const totalBy = new Map(counts.map((c) => [c.categoryId, Number(c.total)]));
+
+  return (
+    <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {categories.map((cat) => (
+        <Link
+          key={cat.id}
+          href={`/jasa?kategori=${cat.slug}`}
+          className="group relative overflow-hidden rounded-2xl border border-slate-200/90 bg-white p-6 shadow-xs transition duration-200 hover:-translate-y-0.5 hover:border-indigo-300 hover:shadow-md"
+        >
+          <div className="flex items-start justify-between">
+            <span
+              className={`inline-flex h-10 w-10 items-center justify-center rounded-xl text-sm font-bold ${
+                CATEGORY_STYLE[cat.slug] ?? "bg-slate-100 text-slate-600"
+              }`}
+            >
+              {cat.name.slice(0, 2).toUpperCase()}
+            </span>
+            <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600">
+              {totalBy.get(cat.id) ?? 0} Jasa
+            </span>
+          </div>
+          <h3 className="mt-4 text-base font-bold text-slate-900 transition group-hover:text-indigo-600">
+            {cat.name}
+          </h3>
+          {cat.description && <p className="mt-1 text-sm text-slate-500">{cat.description}</p>}
+        </Link>
+      ))}
+    </div>
+  );
+}
+
+async function LatestServices() {
+  await io();
+  const services = await db.orm.public.Service.where({ isActive: true })
+    .include("freelancer", (f) =>
+      f
+        .select("id", "name", "university", "major")
+        .include("receivedReviews", (r) => r.avg("rating")),
+    )
+    .include("category", (c) => c.select("name"))
+    .orderBy((s) => s.createdAt.desc())
+    .limit(4)
+    .all();
+
+  if (services.length === 0) {
+    return (
+      <div className="mt-8">
+        <EmptyState href="/register?role=freelancer" cta="Gabung jadi Freelancer">
+          Belum ada jasa yang dipasang. Jadilah freelancer pertama yang menawarkan jasa!
+        </EmptyState>
+      </div>
+    );
+  }
+  return (
+    <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+      {services.map((s) => (
+        <ServiceCard key={s.id} s={s} />
+      ))}
+    </div>
+  );
+}
+
+async function LatestProjects() {
+  await io();
+  const projects = await db.orm.public.Project.where({ status: "OPEN" })
+    .include("category", (c) => c.select("name"))
+    .include("client", (c) => c.select("name", "university"))
+    .include("proposals", (p) => p.count())
+    .orderBy((p) => p.createdAt.desc())
+    .limit(3)
+    .all();
+
+  if (projects.length === 0) {
+    return (
+      <div className="mt-8">
+        <EmptyState>Belum ada proyek yang dibuka saat ini.</EmptyState>
+      </div>
+    );
+  }
+  return (
+    <div className="mt-8 grid gap-5 md:grid-cols-3">
+      {projects.map((p) => (
+        <ProjectCard key={p.id} p={p} />
+      ))}
     </div>
   );
 }
