@@ -32,7 +32,9 @@ export function Navbar() {
           </Link>
         </nav>
 
-        <Suspense fallback={<GuestActions />}>
+        {/* Neutral placeholder while the session loads, so a signed-in user
+            is never shown the guest buttons (and vice versa). */}
+        <Suspense fallback={<div className="h-10 w-40 animate-pulse rounded-xl bg-slate-100" />}>
           <UserActions />
         </Suspense>
       </div>

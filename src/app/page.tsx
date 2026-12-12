@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { io } from "next/cache";
 import { db } from "@/prisma/db";
 import { ProjectCard, ServiceCard } from "@/components/Cards";
+import { ShowForRoles } from "@/components/RoleGate";
 import { EmptyState, Skeleton } from "@/components/ui";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
@@ -182,12 +183,16 @@ export default function Home() {
               >
                 Lihat semua proyek
               </Link>
-              <Link
-                href="/proyek/baru"
-                className="w-fit rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-indigo-600"
-              >
-                + Posting Kebutuhan Proyek
-              </Link>
+              <Suspense fallback={null}>
+                <ShowForRoles roles={["CLIENT"]}>
+                  <Link
+                    href="/proyek/baru"
+                    className="w-fit rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-indigo-600"
+                  >
+                    + Posting Kebutuhan Proyek
+                  </Link>
+                </ShowForRoles>
+              </Suspense>
             </div>
           </div>
 

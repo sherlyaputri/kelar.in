@@ -26,7 +26,7 @@ export default function JasaPage({ searchParams }: PageProps<"/jasa">) {
         subtitle="Pilih jasa siap pesan dari talenta mahasiswa lintas jurusan."
         action={
           <Suspense fallback={null}>
-            <ShowForRoles roles={["FREELANCER"]} guests>
+            <ShowForRoles roles={["FREELANCER"]}>
               <Link href="/jasa/baru" className={primaryButton}>
                 + Tawarkan Jasa
               </Link>
@@ -70,10 +70,10 @@ async function ServiceList({
     .limit(60)
     .all();
 
-  // Tombol CTA hanya untuk FREELANCER (atau tamu, yang akan diminta login).
+  // Tombol CTA hanya untuk FREELANCER; tamu & role lain hanya melihat daftar publik.
   const user = await getCurrentUser();
   const emptyCta =
-    !user || user.role === "FREELANCER" ? { href: "/jasa/baru", cta: "Tawarkan jasa pertama" } : {};
+    user?.role === "FREELANCER" ? { href: "/jasa/baru", cta: "Tawarkan jasa pertama" } : {};
 
   return (
     <>

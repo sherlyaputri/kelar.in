@@ -26,7 +26,7 @@ export default function ProyekPage({ searchParams }: PageProps<"/proyek">) {
         subtitle="Ajukan penawaran untuk proyek sesuai keahlianmu, atau posting kebutuhanmu sendiri."
         action={
           <Suspense fallback={null}>
-            <ShowForRoles roles={["CLIENT"]} guests>
+            <ShowForRoles roles={["CLIENT"]}>
               <Link href="/proyek/baru" className={primaryButton}>
                 + Posting Proyek
               </Link>
@@ -67,10 +67,10 @@ async function ProjectList({
     .limit(60)
     .all();
 
-  // Tombol CTA hanya untuk CLIENT (atau tamu, yang akan diminta login).
+  // Tombol CTA hanya untuk CLIENT; tamu & role lain hanya melihat daftar publik.
   const user = await getCurrentUser();
   const emptyCta =
-    !user || user.role === "CLIENT" ? { href: "/proyek/baru", cta: "Posting proyek" } : {};
+    user?.role === "CLIENT" ? { href: "/proyek/baru", cta: "Posting proyek" } : {};
 
   return (
     <>

@@ -6,22 +6,19 @@ import { ROLE_LABEL } from "@/lib/format";
 import { Card, primaryButton } from "@/components/ui";
 
 /**
- * Renders children only for the given roles. Guests see them too when
- * `guests` is set (the target page will ask them to log in).
- * Must be rendered inside <Suspense> because it reads the session cookie.
+ * Renders children only for signed-in users with one of the given roles.
+ * Guests never see them. Must be rendered inside <Suspense> because it
+ * reads the session cookie.
  */
 export async function ShowForRoles({
   roles,
-  guests = false,
   children,
 }: {
   roles: Role[];
-  guests?: boolean;
   children: ReactNode;
 }) {
   const user = await getCurrentUser();
-  if (!user) return guests ? children : null;
-  return roles.includes(user.role) ? children : null;
+  return user && roles.includes(user.role) ? children : null;
 }
 
 /**

@@ -60,8 +60,8 @@ export function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/proyek/baru" className="hover:text-indigo-600">
-                  Posting Proyek
+                <Link href="/proyek" className="hover:text-indigo-600">
+                  Proyek Terbuka
                 </Link>
               </li>
               <li>
