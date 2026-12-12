@@ -12,7 +12,9 @@ import {
   StatusBadge,
   dangerButton,
   primaryButton,
+  secondaryButton,
 } from "@/components/ui";
+import { RoleGate } from "@/components/RoleGate";
 import { rejectPayment, verifyPayment } from "../pesanan/actions";
 
 export const metadata: Metadata = { title: "Panel Admin — Kelar.in" };
@@ -22,12 +24,20 @@ const HELD_STATUSES = ["PAID_ESCROW", "IN_PROGRESS", "IN_REVIEW", "REVISION", "D
 export default function AdminPage() {
   return (
     <PageShell>
-      <PageHeader
-        title="Panel Admin"
-        subtitle="Verifikasi pembayaran, selesaikan sengketa, dan cairkan dana freelancer."
-      />
+      {/* Nothing of the page is shown until the role is verified. */}
       <Suspense fallback={<Skeleton rows={5} />}>
-        <AdminPanel />
+        <RoleGate roles={["ADMIN"]} loginNext="/admin">
+          <PageHeader
+            title="Panel Admin"
+            subtitle="Verifikasi pembayaran, selesaikan sengketa, dan cairkan dana freelancer."
+            action={
+              <Link href="/dashboard/profil" className={secondaryButton}>
+                Edit Profil
+              </Link>
+            }
+          />
+          <AdminPanel />
+        </RoleGate>
       </Suspense>
     </PageShell>
   );

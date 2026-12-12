@@ -67,16 +67,8 @@ async function UserActions() {
 
   return (
     <div className="flex items-center gap-2 sm:gap-3">
-      {user.role === "ADMIN" && (
-        <Link
-          href="/admin"
-          className="hidden rounded-lg px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-100 sm:inline-block"
-        >
-          Panel Admin
-        </Link>
-      )}
       <Link
-        href="/dashboard"
+        href={user.role === "ADMIN" ? "/admin" : "/dashboard"}
         className="flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-1.5 transition hover:border-indigo-300"
       >
         <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-indigo-50 text-xs font-bold text-indigo-600">

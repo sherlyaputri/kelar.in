@@ -57,11 +57,11 @@ export async function login(
 ): Promise<AuthState> {
   const email = field(formData, "email").toLowerCase();
   const password = field(formData, "password");
-  const next = safeNext(field(formData, "next"));
+  const nextRaw = field(formData, "next");
 
   if (!email || !password) return { error: "Email dan password wajib diisi." };
 
-  const user = await db.orm.public.User.select("id", "passwordHash")
+  const user = await db.orm.public.User.select("id", "passwordHash", "role")
     .where({ email })
     .first();
   if (!user || !(await verifyPassword(password, user.passwordHash))) {
@@ -70,7 +70,9 @@ export async function login(
 
   await createSession(user.id);
   revalidatePath("/", "layout");
-  redirect(next);
+  // Admin langsung ke Panel Admin, kecuali diarahkan ke halaman tertentu (mis. /pesanan/5).
+  const next = safeNext(nextRaw);
+  redirect(user.role === "ADMIN" && next === "/dashboard" ? "/admin" : next);
 }
 
 export async function logout(): Promise<void> {

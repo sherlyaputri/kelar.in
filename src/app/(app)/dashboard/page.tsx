@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { redirect } from "next/navigation";
 import { db } from "@/prisma/db";
 import { requireUser, type CurrentUser } from "@/lib/auth";
 import { ROLE_LABEL, rupiah, tanggal } from "@/lib/format";
@@ -29,6 +30,8 @@ export default function DashboardPage() {
 
 async function Dashboard() {
   const user = await requireUser();
+  // Admin tidak punya dashboard sendiri: langsung ke Panel Admin.
+  if (user.role === "ADMIN") redirect("/admin");
   return (
     <>
       <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
@@ -61,11 +64,6 @@ async function Dashboard() {
                 + Tawarkan Jasa
               </Link>
             </>
-          )}
-          {user.role === "ADMIN" && (
-            <Link href="/admin" className={primaryButton}>
-              Panel Admin
-            </Link>
           )}
         </div>
       </div>
