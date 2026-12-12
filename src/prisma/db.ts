@@ -6,7 +6,11 @@ import contractJson from './contract.json' with { type: 'json' };
 
 export const contract = contractFromJson<Contract>(contractJson);
 
+// Optional pool size cap, e.g. DATABASE_POOL_MAX=1 behind a transaction pooler.
+const poolMax = Number(process.env['DATABASE_POOL_MAX']) || undefined;
+
 export const db = postgres({
   contract,
   url: process.env['DATABASE_URL']!,
+  ...(poolMax && { poolOptions: { max: poolMax } }),
 });

@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 export function Footer() {
   return (
     <footer className="mt-auto border-t border-slate-200 bg-white">
@@ -25,24 +27,24 @@ export function Footer() {
             </h4>
             <ul className="mt-3 space-y-2 text-sm text-slate-500">
               <li>
-                <a href="#kategori" className="hover:text-indigo-600">
+                <Link href="/#kategori" className="hover:text-indigo-600">
                   IT & Pemrograman
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="#kategori" className="hover:text-indigo-600">
+                <Link href="/#kategori" className="hover:text-indigo-600">
                   Teknik Sipil & Arsitektur
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="#kategori" className="hover:text-indigo-600">
+                <Link href="/#kategori" className="hover:text-indigo-600">
                   Desain & Multimedia
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="#kategori" className="hover:text-indigo-600">
+                <Link href="/#kategori" className="hover:text-indigo-600">
                   Olah Data & Riset
-                </a>
+                </Link>
               </li>
             </ul>
           </div>
@@ -53,19 +55,19 @@ export function Footer() {
             </h4>
             <ul className="mt-3 space-y-2 text-sm text-slate-500">
               <li>
-                <a href="#jasa" className="hover:text-indigo-600">
+                <Link href="/jasa" className="hover:text-indigo-600">
                   Eksplorasi Jasa
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="#proyek" className="hover:text-indigo-600">
+                <Link href="/proyek/baru" className="hover:text-indigo-600">
                   Posting Proyek
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="#keunggulan" className="hover:text-indigo-600">
+                <Link href="/#keunggulan" className="hover:text-indigo-600">
                   Jaminan Keamanan
-                </a>
+                </Link>
               </li>
             </ul>
           </div>

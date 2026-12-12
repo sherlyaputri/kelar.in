@@ -1,9 +1,11 @@
+import Link from "next/link";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 
 const CATEGORIES = [
   {
     name: "IT & Pemrograman",
+    slug: "it-pemrograman",
     desc: "Web App, Mobile, UI/UX, Python & Data",
     count: "120+ Jasa",
     accent: "from-indigo-500 to-blue-600",
@@ -11,6 +13,7 @@ const CATEGORIES = [
   },
   {
     name: "Teknik Sipil & Arsitektur",
+    slug: "teknik-sipil-arsitektur",
     desc: "AutoCAD 2D/3D, SketchUp, RAB & Struktur",
     count: "65+ Jasa",
     accent: "from-amber-500 to-orange-600",
@@ -18,6 +21,7 @@ const CATEGORIES = [
   },
   {
     name: "Desain & Multimedia",
+    slug: "desain-multimedia",
     desc: "Logo, Poster, Video Editing & Slide PPT",
     count: "95+ Jasa",
     accent: "from-rose-500 to-pink-600",
@@ -25,6 +29,7 @@ const CATEGORIES = [
   },
   {
     name: "Ekonomi & Olah Data",
+    slug: "ekonomi-olah-data",
     desc: "SPSS, EViews, Analisis Keuangan & Riset",
     count: "50+ Jasa",
     accent: "from-emerald-500 to-teal-600",
@@ -32,6 +37,7 @@ const CATEGORIES = [
   },
   {
     name: "Penulisan & Akademik",
+    slug: "penulisan-akademik",
     desc: "Proofreading, Translate, Layout & CV",
     count: "80+ Jasa",
     accent: "from-violet-500 to-purple-600",
@@ -39,6 +45,7 @@ const CATEGORIES = [
   },
   {
     name: "Teknik & Sains Lainnya",
+    slug: "teknik-sains-lainnya",
     desc: "SolidWorks, MATLAB, Simulasi & Pemodelan",
     count: "40+ Jasa",
     accent: "from-sky-500 to-cyan-600",
@@ -152,7 +159,7 @@ export default function Home() {
 
               {/* Search Bar Mockup */}
               <div className="mx-auto mt-8 max-w-xl">
-                <div className="flex items-center rounded-2xl border border-slate-200 bg-white p-1.5 shadow-lg shadow-slate-200/50 focus-within:border-indigo-400 focus-within:ring-2 focus-within:ring-indigo-100">
+                <form action="/jasa" className="flex items-center rounded-2xl border border-slate-200 bg-white p-1.5 shadow-lg shadow-slate-200/50 focus-within:border-indigo-400 focus-within:ring-2 focus-within:ring-indigo-100">
                   <div className="pl-3.5 text-slate-400">
                     <svg
                       className="h-5 w-5"
@@ -170,28 +177,29 @@ export default function Home() {
                   </div>
                   <input
                     type="text"
+                    name="q"
                     placeholder="Cari jasa AutoCAD, Web Next.js, Olah Data SPSS..."
                     className="w-full bg-transparent px-3 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none"
                   />
-                  <a
-                    href="#jasa"
+                  <button
+                    type="submit"
                     className="shrink-0 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-700"
                   >
                     Cari Jasa
-                  </a>
-                </div>
+                  </button>
+                </form>
 
                 <div className="mt-3 flex flex-wrap items-center justify-center gap-2 text-xs text-slate-500">
                   <span>Populer:</span>
                   {["AutoCAD 2D", "Next.js", "Olah Data SPSS", "Desain PPT", "RAB"].map(
                     (tag) => (
-                      <a
+                      <Link
                         key={tag}
-                        href="#jasa"
+                        href={`/jasa?q=${encodeURIComponent(tag)}`}
                         className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 font-medium text-slate-600 transition hover:border-indigo-300 hover:text-indigo-600"
                       >
                         {tag}
-                      </a>
+                      </Link>
                     )
                   )}
                 </div>
@@ -230,19 +238,19 @@ export default function Home() {
                 Dukungan lengkap dari berbagai disiplin ilmu dan jurusan kuliah.
               </p>
             </div>
-            <a
-              href="#jasa"
+            <Link
+              href="/jasa"
               className="text-sm font-semibold text-indigo-600 transition hover:text-indigo-700"
             >
-              Lihat semua kategori →
-            </a>
+              Lihat semua jasa →
+            </Link>
           </div>
 
           <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {CATEGORIES.map((cat) => (
-              <a
+              <Link
                 key={cat.name}
-                href="#jasa"
+                href={`/jasa?kategori=${cat.slug}`}
                 className="group relative overflow-hidden rounded-2xl border border-slate-200/90 bg-white p-6 shadow-xs transition duration-200 hover:-translate-y-0.5 hover:border-indigo-300 hover:shadow-md"
               >
                 <div className="flex items-start justify-between">
@@ -259,7 +267,7 @@ export default function Home() {
                   {cat.name}
                 </h3>
                 <p className="mt-1 text-sm text-slate-500">{cat.desc}</p>
-              </a>
+              </Link>
             ))}
           </div>
         </section>
@@ -332,12 +340,12 @@ export default function Home() {
                           {service.price}
                         </span>
                       </div>
-                      <button
-                        type="button"
+                      <Link
+                        href={`/jasa?q=${encodeURIComponent(service.tag)}`}
                         className="rounded-lg bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-600 transition hover:bg-indigo-600 hover:text-white"
                       >
                         Lihat Detail
-                      </button>
+                      </Link>
                     </div>
                   </div>
                 </div>
@@ -361,12 +369,20 @@ export default function Home() {
                 dan dapatkan penawaran terbaik.
               </p>
             </div>
-            <button
-              type="button"
-              className="w-fit rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-indigo-600"
-            >
-              + Posting Kebutuhan Proyek
-            </button>
+            <div className="flex gap-2">
+              <Link
+                href="/proyek"
+                className="w-fit rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 transition hover:border-indigo-300 hover:text-indigo-600"
+              >
+                Lihat semua proyek
+              </Link>
+              <Link
+                href="/proyek/baru"
+                className="w-fit rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-indigo-600"
+              >
+                + Posting Kebutuhan Proyek
+              </Link>
+            </div>
           </div>
 
           <div className="mt-8 grid gap-5 md:grid-cols-3">
@@ -520,18 +536,18 @@ export default function Home() {
               dan menghasilkan karya di Kelar.in.
             </p>
             <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
-              <a
-                href="#jasa"
+              <Link
+                href="/jasa"
                 className="w-full rounded-xl bg-white px-6 py-3 text-sm font-bold text-indigo-600 shadow-sm transition hover:bg-indigo-50 sm:w-auto"
               >
                 Cari Freelancer
-              </a>
-              <a
-                href="#proyek"
+              </Link>
+              <Link
+                href="/register?role=freelancer"
                 className="w-full rounded-xl border border-white/30 bg-white/10 px-6 py-3 text-sm font-semibold text-white backdrop-blur-xs transition hover:bg-white/20 sm:w-auto"
               >
                 Gabung Jadi Freelancer
-              </a>
+              </Link>
             </div>
           </div>
         </section>
